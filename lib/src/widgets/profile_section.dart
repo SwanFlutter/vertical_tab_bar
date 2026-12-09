@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A profile section widget for sidebar footer
 class ProfileSection extends StatelessWidget {

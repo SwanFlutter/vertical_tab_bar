@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Model for navigation items in the sidebar.
 class SidebarItem {
@@ -54,6 +54,14 @@ class SidebarItem {
   /// ```
   final Widget? Function(BuildContext context)? badgeBuilder;
 
+  /// When false the item is drawn greyed out, never becomes the selected page,
+  /// and taps route to [onDisabledTap] instead of [onTap].
+  final bool enabled;
+
+  /// Called when the user taps an item whose [enabled] is false — typically to
+  /// explain why the section is locked.
+  final VoidCallback? onDisabledTap;
+
   SidebarItem({
     required this.icon,
     required this.selectedIcon,
@@ -67,5 +75,7 @@ class SidebarItem {
     this.unselectedTextColor,
     this.badge,
     this.badgeBuilder,
+    this.enabled = true,
+    this.onDisabledTap,
   });
 }

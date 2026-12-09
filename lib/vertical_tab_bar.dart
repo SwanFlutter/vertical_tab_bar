@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'sidebar.dart';
 import 'src/model/drawer_list_tile.dart';
@@ -70,11 +70,16 @@ class VerticalTabBar extends StatefulWidget {
   /// Vertical padding for tabs (deprecated, use theme instead)
   final double verticalPadding;
 
-  /// Selected tab color (deprecated, use theme instead)
-  final Color tabColor;
+  /// Selected tab color (deprecated, use theme instead).
+  ///
+  /// When omitted, follows the ambient theme: primary at low opacity in
+  /// light mode, primary container in dark mode.
+  final Color? tabColor;
 
-  /// Unselected tab color (deprecated, use theme instead)
-  final Color colorMenu;
+  /// Unselected tab color (deprecated, use theme instead).
+  ///
+  /// When omitted, is transparent so the tab bar background shows through.
+  final Color? colorMenu;
 
   /// Selected menu text/icon color (deprecated, use theme instead)
   final Color? colorSelectedMenu;
@@ -142,15 +147,15 @@ class VerticalTabBar extends StatefulWidget {
     this.onTabChanged,
     this.keepAlivePages = false,
     this.theme,
-    this.backgroundColor = Colors.white,
+    this.backgroundColor,
     this.widthTabBar = 200,
     this.heightAnimatedBox = 50,
     this.widthAnimatedBox = 5,
     this.height = 60,
     this.horizontalPadding = 12,
     this.verticalPadding = 8,
-    this.tabColor = const Color.fromARGB(255, 156, 202, 224),
-    this.colorMenu = Colors.white,
+    this.tabColor,
+    this.colorMenu,
     this.colorSelectedMenu,
     this.dividerColor,
     this.showDivider = true,
@@ -278,6 +283,48 @@ class VerticalTabBarState extends State<VerticalTabBar> {
       widget.pages.isNotEmpty &&
       widget.drawerListTiles.length == widget.pages.length;
 
+  // ── Theme-aware fallbacks ───────────────────────────────────────────────
+  // Explicit widget/theme values win; otherwise follow the ambient
+  // MaterialApp theme so light/dark mode is respected.
+
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
+  /// Background behind the tab bar / drawer / scaffold.
+  Color get _resolvedBackgroundColor =>
+      widget.theme?.backgroundColor ??
+      widget.backgroundColor ??
+      (Theme.of(context).useMaterial3
+          ? Theme.of(context).colorScheme.surfaceContainer
+          : Theme.of(context).scaffoldBackgroundColor);
+
+  /// Selected tab decoration.
+  BoxDecoration get _resolvedSelectedDecoration =>
+      widget.theme?.selectedTabDecoration ??
+      BoxDecoration(
+        color: widget.tabColor ??
+            (_isDark
+                ? Theme.of(context).colorScheme.primaryContainer
+                : const Color.fromARGB(255, 156, 202, 224)),
+      );
+
+  /// Unselected tab decoration.
+  BoxDecoration get _resolvedUnselectedDecoration =>
+      widget.theme?.unselectedTabDecoration ??
+      BoxDecoration(color: widget.colorMenu ?? Colors.transparent);
+
+  /// Selected tab text/icon color.
+  Color get _resolvedSelectedMenuColor =>
+      widget.theme?.selectedIconColor ??
+      widget.colorSelectedMenu ??
+      (_isDark
+          ? Theme.of(context).colorScheme.onSurface
+          : Colors.black);
+
+  /// Indicator color.
+  Color get _resolvedIndicatorColor =>
+      widget.theme?.indicatorColor ??
+      (_isDark ? Theme.of(context).colorScheme.primary : Colors.blueAccent);
+
   bool _useDrawerMode(double width) =>
       widget.enableDrawerMode && (width < widget.tabletBreakpoint);
 
@@ -332,8 +379,8 @@ class VerticalTabBarState extends State<VerticalTabBar> {
       if (iconColor != null) {
         return iconColor.withValues(alpha: 0.6);
       }
-      // Default unselected color
-      return Colors.black54;
+      // Default unselected color follows the ambient theme
+      return _isDark ? Colors.white70 : Colors.black54;
     }
   }
 
@@ -493,10 +540,8 @@ class VerticalTabBarState extends State<VerticalTabBar> {
         effectiveTheme?.animationDuration ?? const Duration(milliseconds: 300);
     final animationCurve = effectiveTheme?.animationCurve ?? Curves.easeInOut;
 
-    final selectedDecorationBase = effectiveTheme?.selectedTabDecoration ??
-        BoxDecoration(color: widget.tabColor);
-    final unselectedDecorationBase = effectiveTheme?.unselectedTabDecoration ??
-        BoxDecoration(color: widget.colorMenu);
+    final selectedDecorationBase = _resolvedSelectedDecoration;
+    final unselectedDecorationBase = _resolvedUnselectedDecoration;
 
     final tabBorderRadius = effectiveTheme?.tabBorderRadius;
     final selectedDecoration = tabBorderRadius == null
@@ -506,7 +551,7 @@ class VerticalTabBarState extends State<VerticalTabBar> {
         ? unselectedDecorationBase
         : unselectedDecorationBase.copyWith(borderRadius: tabBorderRadius);
 
-    final indicatorColor = effectiveTheme?.indicatorColor ?? Colors.blueAccent;
+    final indicatorColor = _resolvedIndicatorColor;
     final indicatorWidth =
         effectiveTheme?.indicatorWidth ?? widget.widthAnimatedBox ?? 5;
     final indicatorHeight =
@@ -521,19 +566,19 @@ class VerticalTabBarState extends State<VerticalTabBar> {
     final listTilePadding = effectiveTheme?.listTilePadding ?? EdgeInsets.zero;
 
     final selectedIconColor =
-        effectiveTheme?.selectedIconColor ?? widget.colorSelectedMenu;
+        effectiveTheme?.selectedIconColor ?? _resolvedSelectedMenuColor;
     final unselectedIconColor = effectiveTheme?.unselectedIconColor;
     final iconSize = effectiveTheme?.iconSize ?? 24.0;
 
     final selectedTextStyle = effectiveTheme?.selectedTextStyle ??
         TextStyle(
-          color: widget.colorSelectedMenu ?? Colors.black,
+          color: _resolvedSelectedMenuColor,
           fontSize: 14,
           fontWeight: FontWeight.w600,
         );
     final unselectedTextStyle = effectiveTheme?.unselectedTextStyle ??
-        const TextStyle(
-          color: Colors.black54,
+        TextStyle(
+          color: _isDark ? Colors.white70 : Colors.black54,
           fontSize: 14,
           fontWeight: FontWeight.normal,
         );
@@ -639,9 +684,11 @@ class VerticalTabBarState extends State<VerticalTabBar> {
     );
   }
 
-  Widget _buildTabList({bool isInDrawer = false}) {
+  Widget _buildTabList({bool isInDrawer = false, bool shrinkWrap = false}) {
     return ListView.separated(
       padding: EdgeInsets.zero,
+      shrinkWrap: shrinkWrap,
+      physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
       itemCount: widget.drawerListTiles.length,
       separatorBuilder: (context, index) {
         if (!widget.showTabDivider) {
@@ -666,7 +713,7 @@ class VerticalTabBarState extends State<VerticalTabBar> {
       key: const ValueKey('sidebar'),
       width: widget.widthTabBar,
       decoration: BoxDecoration(
-        color: widget.theme?.backgroundColor ?? widget.backgroundColor,
+        color: _resolvedBackgroundColor,
         border: widget.showDivider
             ? Border(
                 right: BorderSide(
@@ -694,10 +741,10 @@ class VerticalTabBarState extends State<VerticalTabBar> {
             ? Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: DefaultTextStyle(
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: _isDark ? Colors.white : Colors.black87,
                   ),
                   child: widget.appBarTitle!,
                 ),
@@ -706,17 +753,40 @@ class VerticalTabBarState extends State<VerticalTabBar> {
 
     return Drawer(
       width: widget.drawerWidth,
-      backgroundColor: widget.theme?.backgroundColor ?? widget.backgroundColor,
+      backgroundColor: _resolvedBackgroundColor,
       child: SafeArea(
-        child: Column(
-          children: [
-            if (header != null) ...[
-              header,
-              const Divider(),
-            ],
-            Expanded(child: _buildTabList(isInDrawer: true)),
-            if (widget.drawerFooter != null) widget.drawerFooter!,
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Very short drawers (small phones, keyboard open): scrolling the
+            // whole content avoids a Column overflow when the header/footer
+            // are taller than the available height.
+            final isShort = constraints.maxHeight < 400 &&
+                (header != null || widget.drawerFooter != null);
+            if (!isShort) {
+              return Column(
+                children: [
+                  if (header != null) ...[
+                    header,
+                    const Divider(),
+                  ],
+                  Expanded(child: _buildTabList(isInDrawer: true)),
+                  if (widget.drawerFooter != null) widget.drawerFooter!,
+                ],
+              );
+            }
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  if (header != null) ...[
+                    header,
+                    const Divider(),
+                  ],
+                  _buildTabList(isInDrawer: true, shrinkWrap: true),
+                  if (widget.drawerFooter != null) widget.drawerFooter!,
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
@@ -886,14 +956,14 @@ class VerticalTabBarState extends State<VerticalTabBar> {
       return Scaffold(
         key: _scaffoldKey,
         backgroundColor:
-            widget.theme?.backgroundColor ?? widget.backgroundColor,
+            _resolvedBackgroundColor,
         body: SafeArea(child: _buildEmptyState()),
       );
     }
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: widget.theme?.backgroundColor ?? widget.backgroundColor,
+      backgroundColor: _resolvedBackgroundColor,
       appBar: useDrawer ? _buildAppBar() : null,
       drawer: useDrawer ? _buildDrawer() : null,
       body: SafeArea(

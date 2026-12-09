@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A widget that scrolls text horizontally if it overflows, triggered by hover or selection.
 class MarqueeText extends StatefulWidget {

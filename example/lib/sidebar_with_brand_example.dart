@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:vertical_tab_bar/vertical_tab_bar.dart';
 
 class SidebarWithBrandPage extends StatefulWidget {

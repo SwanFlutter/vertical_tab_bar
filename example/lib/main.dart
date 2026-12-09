@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vertical_tab_bar/vertical_tab_bar.dart';
+
+import 'sidebar_custom_header_example.dart';
 
 void main() {
   runApp(const MyApp());
@@ -11,14 +13,13 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Vertical Tab Bar Demo',
       debugShowCheckedModeBanner: false,
       showPerformanceOverlay: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const ExampleHomePage(),
+      home: const SidebarCustomHeaderPage(),
     );
   }
 }
@@ -191,10 +192,17 @@ class HomePage extends StatelessWidget {
           children: [
             Icon(icon, size: 48, color: color),
             const SizedBox(height: 12),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              textAlign: TextAlign.center,
+            Flexible(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -277,15 +285,21 @@ class SettingsPage extends StatelessWidget {
         ),
         _buildSettingTile('Sound', 'App sounds', Icons.volume_up, true),
         const Divider(height: 32),
-        const ListTile(
-          leading: Icon(Icons.info, color: Colors.blue),
-          title: Text('About App'),
-          trailing: Icon(Icons.arrow_forward_ios, size: 16),
+        const Card(
+          margin: EdgeInsets.only(bottom: 12),
+          child: ListTile(
+            leading: Icon(Icons.info, color: Colors.blue),
+            title: Text('About App'),
+            trailing: Icon(Icons.arrow_forward_ios, size: 16),
+          ),
         ),
-        const ListTile(
-          leading: Icon(Icons.help, color: Colors.green),
-          title: Text('Help'),
-          trailing: Icon(Icons.arrow_forward_ios, size: 16),
+        const Card(
+          margin: EdgeInsets.only(bottom: 12),
+          child: ListTile(
+            leading: Icon(Icons.help, color: Colors.green),
+            title: Text('Help'),
+            trailing: Icon(Icons.arrow_forward_ios, size: 16),
+          ),
         ),
       ],
     );

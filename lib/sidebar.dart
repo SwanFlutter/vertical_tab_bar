@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'src/sidebar_item.dart';
 import 'src/widgets/marquee_text.dart';
@@ -201,7 +201,7 @@ class _SidebarState extends State<Sidebar> {
     final textPrimary = isDark ? Colors.white : Colors.black87;
     final textSecondary = isDark ? Colors.white70 : Colors.black54;
 
-    final panel = AnimatedContainer(
+    Widget buildPanel(BuildContext context) => AnimatedContainer(
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeInOut,
       width: _isExpanded ? 220 : 72,
@@ -278,11 +278,14 @@ class _SidebarState extends State<Sidebar> {
             ),
           ),
 
-          // Footer Section
+          // Footer Section — kept inside a scroll view so the panel never
+          // overflows when the available height is small (mobile/keyboard).
           if (widget.footer != null)
-            widget.footer!
+            _ShrinkableSection(child: widget.footer!)
           else if (widget.userName != null || widget.showLogoutButton)
-            _buildFooter(context, isDark, textPrimary, borderColor),
+            _ShrinkableSection(
+              child: _buildFooter(context, isDark, textPrimary, borderColor),
+            ),
 
           // Toggle Button
           _buildToggleButton(
@@ -292,6 +295,22 @@ class _SidebarState extends State<Sidebar> {
           ),
         ],
       ),
+    );
+
+    final panel = LayoutBuilder(
+      builder: (context, constraints) {
+        // Very short viewports: let the whole panel scroll instead of
+        // overflowing (header + list + footer + toggle no longer fit).
+        final isShort = constraints.hasBoundedHeight &&
+            constraints.maxHeight < 320;
+        if (!isShort) return buildPanel(context);
+        return SingleChildScrollView(
+          child: SizedBox(
+            height: constraints.maxHeight,
+            child: buildPanel(context),
+          ),
+        );
+      },
     );
     if (widget.pages == null || widget.pages!.isEmpty) {
       return panel;
@@ -471,9 +490,11 @@ class _SidebarState extends State<Sidebar> {
         ? Colors.white.withValues(alpha: 0.05)
         : widget.primaryColor.withValues(alpha: 0.08);
 
-    final isSelected = (widget.pages != null && (widget.pages!.isNotEmpty))
-        ? index == _effectiveSelectedIndex
-        : item.isSelected;
+    final isSelected =
+        item.enabled &&
+        ((widget.pages != null && (widget.pages!.isNotEmpty))
+            ? index == _effectiveSelectedIndex
+            : item.isSelected);
     final isHovered = _hoveredIndex == index;
 
     // ── رنگ پس‌زمینه آیتم انتخاب‌شده ──────────────────────────────────────
@@ -489,16 +510,22 @@ class _SidebarState extends State<Sidebar> {
         widget.selectedIconColor ??
         widget.primaryColor;
 
-    final Color resolvedIconUnselected =
-        item.unselectedIconColor ?? widget.unselectedIconColor ?? textSecondary;
+    final Color resolvedIconUnselected = item.enabled
+        ? (item.unselectedIconColor ??
+              widget.unselectedIconColor ??
+              textSecondary)
+        : textSecondary.withValues(alpha: 0.38);
 
     // ── رنگ متن ────────────────────────────────────────────────────────────
     final Color resolvedTextSelected = item.selectedTextColor ??
         widget.selectedTextColor ??
         widget.primaryColor;
 
-    final Color resolvedTextUnselected =
-        item.unselectedTextColor ?? widget.unselectedTextColor ?? textPrimary;
+    final Color resolvedTextUnselected = item.enabled
+        ? (item.unselectedTextColor ??
+              widget.unselectedTextColor ??
+              textPrimary)
+        : textPrimary.withValues(alpha: 0.38);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
@@ -506,22 +533,30 @@ class _SidebarState extends State<Sidebar> {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
-          onTap: () {
-            item.onTap();
-            if (widget.pages != null && (widget.pages!.isNotEmpty)) {
-              setState(() {
-                _internalIndex = index;
-              });
-            }
-          },
-          onHover: (value) {
-            setState(() {
-              _hoveredIndex = value ? index : -1;
-            });
-          },
+          onTap: item.enabled
+              ? () {
+                  item.onTap();
+                  if (widget.pages != null && (widget.pages!.isNotEmpty)) {
+                    setState(() {
+                      _internalIndex = index;
+                    });
+                  }
+                }
+              : (item.onDisabledTap == null
+                    ? null
+                    : () => item.onDisabledTap!.call()),
+          onHover: item.enabled
+              ? (value) {
+                  setState(() {
+                    _hoveredIndex = value ? index : -1;
+                  });
+                }
+              : null,
           borderRadius: BorderRadius.circular(8),
-          hoverColor: hoverColor,
-          splashColor: widget.primaryColor.withValues(alpha: 0.12),
+          hoverColor: item.enabled ? hoverColor : Colors.transparent,
+          splashColor: item.enabled
+              ? widget.primaryColor.withValues(alpha: 0.12)
+              : Colors.transparent,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             padding: EdgeInsets.symmetric(
@@ -792,6 +827,22 @@ class _SidebarState extends State<Sidebar> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Limits a non-flexible section (footer etc.) to the leftover panel space
+/// and scrolls it inside, so the column can never overflow on short screens.
+class _ShrinkableSection extends StatelessWidget {
+  final Widget child;
+
+  const _ShrinkableSection({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Flexible(
+      fit: FlexFit.loose,
+      child: SingleChildScrollView(child: child),
     );
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A flexible badge widget for displaying notifications, counts, or custom content
 /// on tab bar items.

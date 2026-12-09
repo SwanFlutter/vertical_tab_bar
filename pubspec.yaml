@@ -7,19 +7,25 @@ issue_tracker: https://github.com/SwanFlutter/vertical_tab_bar/issues
 documentation: https://github.com/SwanFlutter/vertical_tab_bar#readme
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
-  flutter: ">=3.0.0"
+  sdk: ^3.14.0
+  flutter: ">=1.17.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+  flutter_lints: ^6.0.0
+
 
 flutter:
+
+  # To add assets to your package, add an assets section, like this:
   assets:
     - assets/brand/creator_logo.png
     - assets/brand/creator_logo_dark.png
+
+
