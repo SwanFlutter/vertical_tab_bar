@@ -336,13 +336,16 @@ VerticalTabBar(
 
 ### Sidebar Widget Example
 
-Use the `VerticalTabBar.sidebar()` method for a dedicated sidebar component:
+Use `VerticalTabBar.sidebar()` for a dedicated sidebar component. It accepts the
+same `VerticalTabBarTheme` as the responsive `VerticalTabBar`, including
+selected/unselected decorations, text styles, icon colors, spacing, and
+animation settings.
 
-Run:
+Run the complete interactive sidebar-theme example:
 
 ```bash
 cd example
-flutter run -t lib/sidebar_widget_example.dart
+flutter run -t lib/sidebar_theme_example.dart
 ```
 
 ```dart
@@ -354,7 +357,21 @@ class MyHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: VerticalTabBar.sidebar(
-        appTitle: 'My App',
+        appTitle: const Text('My App'),
+        logoIcon: const Icon(Icons.dashboard),
+        theme: const VerticalTabBarTheme(
+          selectedTabDecoration: BoxDecoration(color: Color(0xFFE5F2FF)),
+          unselectedTabDecoration: BoxDecoration(color: Colors.transparent),
+          selectedTextStyle: TextStyle(
+            color: Color(0xFF137FEC),
+            fontWeight: FontWeight.bold,
+          ),
+          unselectedTextStyle: TextStyle(color: Color(0xFF5F6F7F)),
+          selectedIconColor: Color(0xFF137FEC),
+          unselectedIconColor: Color(0xFF748494),
+          tabBorderRadius: BorderRadius.all(Radius.circular(10)),
+          tabPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        ),
         items: [
           SidebarItem(
             icon: Icons.home_outlined,
@@ -393,11 +410,12 @@ class MyHomePage extends StatelessWidget {
 
 ## Examples
 
-Run the advanced example to try all new features:
+Run the example app to see the header variations and open the interactive
+sidebar-theme page from its home screen:
 
 ```bash
 cd example
-flutter run -t lib/advanced_features_example.dart
+flutter run -t lib/main.dart
 ```
 
 
@@ -407,17 +425,25 @@ Use the enhanced sidebar with user profile and logout button:
 
 ```dart
 VerticalTabBar.sidebar(
-  appTitle: 'مدیک‌پلن',
-  logoIcon: Icons.medical_services,
+  appTitle: const Text('مدیک‌پلن'),
+  logoIcon: const Icon(Icons.medical_services),
   showHeader: true,
   primaryColor: const Color(0xFF137FEC),
-  // ── Global item colors ───────────────────────────────────
-  selectedItemColor: const Color(0xFF137FEC).withOpacity(0.15), // selected bg
-  selectedIconColor: const Color(0xFF137FEC),   // icon when selected
-  unselectedIconColor: Colors.grey,             // icon when unselected
-  selectedTextColor: const Color(0xFF137FEC),   // label when selected
-  unselectedTextColor: Colors.black87,          // label when unselected
-  // ────────────────────────────────────────────────────────
+  theme: VerticalTabBarTheme(
+    selectedTabDecoration: BoxDecoration(
+      color: const Color(0xFF137FEC).withValues(alpha: 0.15),
+    ),
+    unselectedTabDecoration: const BoxDecoration(color: Colors.transparent),
+    selectedTextStyle: const TextStyle(
+      color: Color(0xFF137FEC),
+      fontWeight: FontWeight.bold,
+    ),
+    unselectedTextStyle: const TextStyle(color: Colors.black87),
+    selectedIconColor: const Color(0xFF137FEC),
+    unselectedIconColor: Colors.grey,
+    tabBorderRadius: BorderRadius.circular(8),
+    tabPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+  ),
   items: [
     SidebarItem(
       icon: Icons.dashboard_outlined,
@@ -455,8 +481,8 @@ Add your brand logo as a fixed background:
 
 ```dart
 VerticalTabBar.sidebar(
-  appTitle: 'My App',
-  logoIcon: Icons.medical_services,
+  appTitle: const Text('My App'),
+  logoIcon: const Icon(Icons.medical_services),
   showHeader: true,
   primaryColor: const Color(0xFF137FEC),
   // Brand background
@@ -498,22 +524,22 @@ The brand logo will:
 ```dart
 // 1. With both logo and title
 VerticalTabBar.sidebar(
-  appTitle: 'My App',
-  logoIcon: Icons.medical_services,
+  appTitle: const Text('My App'),
+  logoIcon: const Icon(Icons.medical_services),
   showHeader: true,
   items: [...],
 )
 
 // 2. With only logo
 VerticalTabBar.sidebar(
-  logoIcon: Icons.medical_services,
+  logoIcon: const Icon(Icons.medical_services),
   showHeader: true,
   items: [...],
 )
 
 // 3. With only title
 VerticalTabBar.sidebar(
-  appTitle: 'My App',
+  appTitle: const Text('My App'),
   showHeader: true,
   items: [...],
 )
@@ -630,6 +656,33 @@ The enhanced `VerticalTabBar.sidebar()` provides a complete sidebar solution:
 
 Colors can be set globally on the `Sidebar` widget, or overridden per item via `SidebarItem`. Per-item always wins.
 
+#### Shared Sidebar Theme
+
+Pass a `VerticalTabBarTheme` through `VerticalTabBar.sidebar(theme: ...)` or
+`Sidebar(theme: ...)` to configure the selected and unselected decorations,
+text styles, icon colors and sizes, tab padding, border radius, dividers, and
+animations. Existing `Sidebar` color parameters and per-item color overrides
+remain supported; per-item and explicit sidebar values take precedence over
+the corresponding theme values.
+
+```dart
+final sidebarTheme = VerticalTabBarTheme(
+  selectedTabDecoration: const BoxDecoration(color: Color(0xFFE5F2FF)),
+  unselectedTabDecoration: const BoxDecoration(color: Colors.transparent),
+  selectedTextStyle: const TextStyle(
+    color: Color(0xFF137FEC),
+    fontWeight: FontWeight.bold,
+  ),
+  unselectedTextStyle: const TextStyle(color: Color(0xFF5F6F7F)),
+  selectedIconColor: const Color(0xFF137FEC),
+  unselectedIconColor: const Color(0xFF748494),
+  iconSize: 22,
+  iconTextSpacing: 10,
+  tabPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+  tabBorderRadius: BorderRadius.circular(10),
+);
+```
+
 **`Sidebar` — global (apply to all items):**
 
 | Parameter | Description | Default |
@@ -720,20 +773,14 @@ SidebarItem(
 - **No Overflow**: All elements properly constrained
 - **Smooth Transitions**: 400ms animations with easeInOut curve
 
-## Complete Dashboard Example
+## Complete Sidebar Theme Example
 
-Check out the complete sidebar example:
-
-```bash
-cd example
-flutter run -t lib/sidebar_example.dart
-```
-
-Test sidebar collapse behavior:
+The page can also be run directly. It includes selectable tabs, pages, a
+profile/logout footer, badges, and a light/dark theme toggle:
 
 ```bash
 cd example
-flutter run -t lib/sidebar_collapse_test.dart
+flutter run -t lib/sidebar_theme_example.dart
 ```
 
 Test different header configurations:

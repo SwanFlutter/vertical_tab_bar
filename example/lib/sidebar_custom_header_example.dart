@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vertical_tab_bar/vertical_tab_bar.dart';
 
+import 'sidebar_theme_example.dart';
+
 class SidebarCustomHeaderPage extends StatefulWidget {
   const SidebarCustomHeaderPage({super.key});
 
@@ -85,6 +87,22 @@ class _SidebarCustomHeaderPageState extends State<SidebarCustomHeaderPage> {
                 ),
               ),
               primaryColor: const Color(0xFF137FEC),
+              theme: VerticalTabBarTheme.solid(
+                selectedColor: const Color(0xFFE0F0FF),
+                unselectedColor: Colors.transparent,
+                selectedTextStyle: const TextStyle(
+                  color: Color(0xFF137FEC),
+                  fontWeight: FontWeight.bold,
+                ),
+                unselectedTextStyle: const TextStyle(color: Color(0xFF617589)),
+                selectedIconColor: const Color(0xFF137FEC),
+                unselectedIconColor: const Color(0xFF617589),
+                tabBorderRadius: BorderRadius.circular(8),
+                tabPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+              ),
               items: [
                 SidebarItem(
                   icon: Icons.dashboard_outlined,
@@ -178,6 +196,18 @@ class _SidebarCustomHeaderPageState extends State<SidebarCustomHeaderPage> {
                         '۱. بدون header\n۲. با header سفارشی\n۳. فقط لوگو\n۴. فقط عنوان',
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const SidebarThemeExamplePage(),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.palette_outlined),
+                        label: const Text('مشاهده دموی کامل تم Sidebar'),
                       ),
                     ],
                   ),

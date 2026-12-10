@@ -387,6 +387,7 @@ void main() {
     Widget sidebarApp({
       bool initiallyExpanded = true,
       List<Widget>? pages,
+      VerticalTabBarTheme? theme,
       String? userName,
       bool showLogoutButton = false,
       bool showHeader = true,
@@ -407,6 +408,7 @@ void main() {
                   initiallyExpanded: initiallyExpanded,
                   showHeader: showHeader,
                   customHeader: customHeader,
+                  theme: theme,
                   showBrandBackground: showBrandBackground,
                   brandLogoLight: 'assets/brand/creator_logo.png',
                   pages: pages,
@@ -494,6 +496,75 @@ void main() {
       await tester.tap(find.text('خروج از سیستم'));
       await tester.pumpAndSettle();
       expect(loggedOut, isTrue);
+    });
+
+    testWidgets('theme styles selected and unselected sidebar items', (
+      tester,
+    ) async {
+      setSize(tester, const Size(900, 600));
+      const selectedBackground = Color(0xFF112233);
+      const unselectedBackground = Color(0xFF445566);
+      const selectedText = Color(0xFF778899);
+      const unselectedText = Color(0xFFAABBCC);
+      const selectedIcon = Color(0xFF123456);
+      const unselectedIcon = Color(0xFF654321);
+      const sidebarTheme = VerticalTabBarTheme(
+        selectedTabDecoration: BoxDecoration(color: selectedBackground),
+        unselectedTabDecoration: BoxDecoration(color: unselectedBackground),
+        selectedTextStyle: TextStyle(
+          color: selectedText,
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
+        unselectedTextStyle: TextStyle(
+          color: unselectedText,
+          fontSize: 13,
+        ),
+        selectedIconColor: selectedIcon,
+        unselectedIconColor: unselectedIcon,
+        iconSize: 28,
+        tabBorderRadius: BorderRadius.all(Radius.circular(14)),
+        enableScaleAnimation: false,
+      );
+
+      await tester.pumpWidget(sidebarApp(theme: sidebarTheme));
+      await tester.pumpAndSettle();
+
+      final selectedDecoration = tester
+          .widget<AnimatedContainer>(
+            find
+                .ancestor(
+                  of: find.text('خانه'),
+                  matching: find.byType(AnimatedContainer),
+                )
+                .first,
+          )
+          .decoration as BoxDecoration;
+      final unselectedDecoration = tester
+          .widget<AnimatedContainer>(
+            find
+                .ancestor(
+                  of: find.text('تنظیمات'),
+                  matching: find.byType(AnimatedContainer),
+                )
+                .first,
+          )
+          .decoration as BoxDecoration;
+
+      expect(selectedDecoration.color, selectedBackground);
+      expect(unselectedDecoration.color, unselectedBackground);
+      expect(selectedDecoration.borderRadius, sidebarTheme.tabBorderRadius);
+      expect(tester.widget<Text>(find.text('خانه')).style?.color, selectedText);
+      expect(
+        tester.widget<Text>(find.text('تنظیمات')).style?.color,
+        unselectedText,
+      );
+      expect(tester.widget<Icon>(find.byIcon(Icons.home)).color, selectedIcon);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.settings_outlined)).color,
+        unselectedIcon,
+      );
+      expect(tester.widget<Icon>(find.byIcon(Icons.home)).size, 28);
     });
 
     testWidgets('short viewport does not overflow', (tester) async {

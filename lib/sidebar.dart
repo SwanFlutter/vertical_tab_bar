@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'src/sidebar_item.dart';
 import 'src/widgets/marquee_text.dart';
+import 'vertical_tab_bar_theme.dart';
 
 /// A reusable and dynamic sidebar widget for Flutter applications.
 class Sidebar extends StatefulWidget {
@@ -43,6 +44,9 @@ class Sidebar extends StatefulWidget {
 
   /// Secondary color for the logo gradient (optional).
   final Color? secondaryColor;
+
+  /// Shared styling for selected and unselected sidebar items.
+  final VerticalTabBarTheme? theme;
 
   /// Initial state of the sidebar (expanded or collapsed).
   final bool initiallyExpanded;
@@ -117,6 +121,7 @@ class Sidebar extends StatefulWidget {
     this.customHeader,
     this.primaryColor = const Color(0xFF0078D4),
     this.secondaryColor,
+    this.theme,
     this.selectedItemColor,
     this.selectedIconColor,
     this.unselectedIconColor,
@@ -194,120 +199,133 @@ class _SidebarState extends State<Sidebar> {
 
     // Default colors
     final bgColor = isDark
-        ? (widget.backgroundColorDark ?? const Color(0xFF202020))
-        : (widget.backgroundColorLight ?? const Color(0xFFF3F3F3));
+        ? (widget.backgroundColorDark ??
+              widget.theme?.backgroundColor ??
+              const Color(0xFF202020))
+        : (widget.backgroundColorLight ??
+              widget.theme?.backgroundColor ??
+              const Color(0xFFF3F3F3));
 
     final borderColor = isDark
-        ? const Color(0xFF2D2D2D)
-        : const Color(0xFFE5E5E5);
+        ? widget.theme?.dividerColor ?? const Color(0xFF2D2D2D)
+        : widget.theme?.dividerColor ?? const Color(0xFFE5E5E5);
 
     final textPrimary = isDark ? Colors.white : Colors.black87;
     final textSecondary = isDark ? Colors.white70 : Colors.black54;
 
-    Widget buildPanel(BuildContext context, {required bool shrinkFooter}) =>
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 400),
-          curve: Curves.easeInOut,
-          width: _isExpanded ? 220 : 72,
-          decoration: BoxDecoration(
-            color: bgColor,
-            border: Border(right: BorderSide(color: borderColor, width: 1)),
-          ),
-          child: Column(
-            children: [
-              // Header
-              if (widget.showHeader)
-                widget.customHeader ??
-                    _buildHeader(context, isDark, textPrimary, theme),
+    Widget buildPanel(
+      BuildContext context, {
+      required bool shrinkFooter,
+    }) => AnimatedContainer(
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOut,
+      width: _isExpanded ? 220 : 72,
+      decoration: BoxDecoration(
+        color: bgColor,
+        border: Border(right: BorderSide(color: borderColor, width: 1)),
+      ),
+      child: Column(
+        children: [
+          // Header
+          if (widget.showHeader)
+            widget.customHeader ??
+                _buildHeader(context, isDark, textPrimary, theme),
 
-              const SizedBox(height: 8),
+          const SizedBox(height: 8),
 
-              // Navigation Items with Brand Background
-              Expanded(
-                child: Stack(
-                  children: [
-                    // Brand Background (Fixed near footer)
-                    if (widget.showBrandBackground)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 20, // Near footer
-                        child: Center(
-                          child: Opacity(
-                            opacity: widget.brandLogoOpacity,
-                            child: SizedBox(
-                              width: _isExpanded ? 140 : 50,
-                              height: _isExpanded ? 140 : 50,
-                              child: Image.asset(
-                                isDark
-                                    ? (widget.brandLogoDark ??
-                                          'assets/brand/creator_logo_dark.png')
-                                    : (widget.brandLogoLight ??
-                                          'assets/brand/creator_logo.png'),
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) {
-                                  if (const bool.fromEnvironment(
-                                        'dart.vm.product',
-                                      ) ==
-                                      false) {
-                                    debugPrint('Brand logo error: $error');
-                                  }
-                                  return const SizedBox.shrink();
-                                },
-                              ),
-                            ),
+          // Navigation Items with Brand Background
+          Expanded(
+            child: Stack(
+              children: [
+                // Brand Background (Fixed near footer)
+                if (widget.showBrandBackground)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 20, // Near footer
+                    child: Center(
+                      child: Opacity(
+                        opacity: widget.brandLogoOpacity,
+                        child: SizedBox(
+                          width: _isExpanded ? 140 : 50,
+                          height: _isExpanded ? 140 : 50,
+                          child: Image.asset(
+                            isDark
+                                ? (widget.brandLogoDark ??
+                                      'assets/brand/creator_logo_dark.png')
+                                : (widget.brandLogoLight ??
+                                      'assets/brand/creator_logo.png'),
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) {
+                              if (const bool.fromEnvironment(
+                                    'dart.vm.product',
+                                  ) ==
+                                  false) {
+                                debugPrint('Brand logo error: $error');
+                              }
+                              return const SizedBox.shrink();
+                            },
                           ),
                         ),
                       ),
-
-                    // Scrollable Items
-                    ListView.builder(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      itemCount: widget.items.length,
-                      itemBuilder: (context, index) {
-                        return _buildNavItem(
-                          context,
-                          widget.items[index],
-                          isDark,
-                          textPrimary,
-                          textSecondary,
-                          theme,
-                          index,
-                        );
-                      },
                     ),
-                  ],
-                ),
-              ),
+                  ),
 
-              // Footer Section — kept inside a scroll view so the panel never
-              // overflows when the available height is small (mobile/keyboard).
-              if (widget.footer != null)
-                if (shrinkFooter)
-                  _ShrinkableSection(child: widget.footer!)
-                else
-                  widget.footer!
-              else if (widget.userName != null || widget.showLogoutButton)
-                if (shrinkFooter)
-                  _ShrinkableSection(
-                    child: _buildFooter(
+                // Scrollable Items
+                ListView.builder(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  itemCount: widget.items.length,
+                  itemBuilder: (context, index) {
+                    final item = _buildNavItem(
                       context,
+                      widget.items[index],
                       isDark,
                       textPrimary,
-                      borderColor,
-                    ),
-                  )
-                else
-                  _buildFooter(context, isDark, textPrimary, borderColor),
-
-              // Toggle Button
-              _buildToggleButton(context, isDark, textSecondary),
-            ],
+                      textSecondary,
+                      theme,
+                      index,
+                    );
+                    final dividerColor = widget.theme?.tabDividerColor;
+                    if (dividerColor == null ||
+                        index == widget.items.length - 1) {
+                      return item;
+                    }
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        item,
+                        Divider(height: 1, thickness: 1, color: dividerColor),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-        );
+
+          // Footer Section — kept inside a scroll view so the panel never
+          // overflows when the available height is small (mobile/keyboard).
+          if (widget.footer != null)
+            if (shrinkFooter)
+              _ShrinkableSection(child: widget.footer!)
+            else
+              widget.footer!
+          else if (widget.userName != null || widget.showLogoutButton)
+            if (shrinkFooter)
+              _ShrinkableSection(
+                child: _buildFooter(context, isDark, textPrimary, borderColor),
+              )
+            else
+              _buildFooter(context, isDark, textPrimary, borderColor),
+
+          // Toggle Button
+          _buildToggleButton(context, isDark, textSecondary),
+        ],
+      ),
+    );
 
     final panel = LayoutBuilder(
       builder: (context, constraints) {
@@ -340,11 +358,17 @@ class _SidebarState extends State<Sidebar> {
   Widget _buildPages() {
     final currentIndex = _effectiveSelectedIndex;
     final pages = widget.pages!;
+    final tabTheme = widget.theme;
+    final animationDuration =
+        tabTheme?.animationDuration ?? const Duration(milliseconds: 220);
+    final animationCurve = tabTheme?.animationCurve;
+    final enableFadeAnimation = tabTheme?.enableFadeAnimation ?? true;
+    final enableSlideAnimation = tabTheme?.enableSlideAnimation ?? true;
 
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 220),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeIn,
+      duration: animationDuration,
+      switchInCurve: animationCurve ?? Curves.easeOutCubic,
+      switchOutCurve: animationCurve ?? Curves.easeIn,
       // صفحه ورودی بالای صفحه خروجی — جلوگیری از flash سفید
       layoutBuilder: (currentChild, previousChildren) {
         return Stack(
@@ -358,7 +382,7 @@ class _SidebarState extends State<Sidebar> {
 
         Widget result = child;
 
-        if (isEntering) {
+        if (isEntering && enableSlideAnimation) {
           // صفحه ورودی: slide خفیف + fade-in
           result = SlideTransition(
             position:
@@ -368,24 +392,30 @@ class _SidebarState extends State<Sidebar> {
                 ).animate(
                   CurvedAnimation(
                     parent: animation,
-                    curve: Curves.easeOutCubic,
+                    curve: animationCurve ?? Curves.easeOutCubic,
                   ),
                 ),
-            child: FadeTransition(
-              opacity: CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeOut,
-              ),
-              child: result,
-            ),
+            child: result,
           );
-        } else {
+        }
+
+        if (isEntering && enableFadeAnimation) {
+          result = FadeTransition(
+            opacity: CurvedAnimation(
+              parent: animation,
+              curve: animationCurve ?? Curves.easeOut,
+            ),
+            child: result,
+          );
+        } else if (!isEntering && enableFadeAnimation) {
           // صفحه خروجی: فقط fade-out سریع
           result = FadeTransition(
-            opacity: Tween<double>(
-              begin: 0.0,
-              end: 1.0,
-            ).animate(CurvedAnimation(parent: animation, curve: Curves.easeIn)),
+            opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+              CurvedAnimation(
+                parent: animation,
+                curve: animationCurve ?? Curves.easeIn,
+              ),
+            ),
             child: result,
           );
         }
@@ -501,6 +531,7 @@ class _SidebarState extends State<Sidebar> {
     ThemeData theme,
     int index,
   ) {
+    final itemTheme = widget.theme;
     final hoverColor = isDark
         ? Colors.white.withValues(alpha: 0.05)
         : widget.primaryColor.withValues(alpha: 0.08);
@@ -511,45 +542,128 @@ class _SidebarState extends State<Sidebar> {
             ? index == _effectiveSelectedIndex
             : item.isSelected);
     final isHovered = _hoveredIndex == index;
+    final borderRadius = itemTheme?.tabBorderRadius ?? BorderRadius.circular(8);
+    final selectedColorOverride =
+        item.selectedColor ?? widget.selectedItemColor;
 
-    // ── رنگ پس‌زمینه آیتم انتخاب‌شده ──────────────────────────────────────
-    // اولویت: per-item → global → fallback (primaryColor + opacity)
-    final Color selectedBg =
-        item.selectedColor ??
-        widget.selectedItemColor ??
-        (isDark
-            ? widget.primaryColor.withValues(alpha: 0.20)
-            : widget.primaryColor.withValues(alpha: 0.12));
+    final selectedDecoration = selectedColorOverride != null
+        ? BoxDecoration(
+            color: selectedColorOverride,
+            borderRadius: borderRadius,
+          )
+        : itemTheme?.selectedTabDecoration ??
+              BoxDecoration(
+                color: isDark
+                    ? widget.primaryColor.withValues(alpha: 0.20)
+                    : widget.primaryColor.withValues(alpha: 0.12),
+              );
+    final unselectedDecoration =
+        itemTheme?.unselectedTabDecoration ??
+        const BoxDecoration(color: Colors.transparent);
 
-    // ── رنگ آیکون ──────────────────────────────────────────────────────────
-    final Color resolvedIconSelected =
-        item.selectedIconColor ??
-        widget.selectedIconColor ??
-        widget.primaryColor;
+    BoxDecoration resolveDecoration(BoxDecoration decoration) {
+      if (decoration.shape == BoxShape.circle) return decoration;
+      return decoration.copyWith(
+        borderRadius:
+            itemTheme?.tabBorderRadius ??
+            decoration.borderRadius ??
+            BorderRadius.circular(8),
+      );
+    }
 
-    final Color resolvedIconUnselected = item.enabled
-        ? (item.unselectedIconColor ??
-              widget.unselectedIconColor ??
-              textSecondary)
-        : textSecondary.withValues(alpha: 0.38);
+    final resolvedSelectedDecoration = resolveDecoration(selectedDecoration);
+    final resolvedUnselectedDecoration = resolveDecoration(
+      unselectedDecoration,
+    );
 
-    // ── رنگ متن ────────────────────────────────────────────────────────────
-    final Color resolvedTextSelected =
+    final selectedThemeTextStyle = itemTheme?.selectedTextStyle;
+    final unselectedThemeTextStyle = itemTheme?.unselectedTextStyle;
+    final selectedTextColor =
         item.selectedTextColor ??
         widget.selectedTextColor ??
+        selectedThemeTextStyle?.color ??
         widget.primaryColor;
-
-    final Color resolvedTextUnselected = item.enabled
-        ? (item.unselectedTextColor ??
+    final unselectedTextColor = item.enabled
+        ? item.unselectedTextColor ??
               widget.unselectedTextColor ??
-              textPrimary)
-        : textPrimary.withValues(alpha: 0.38);
+              unselectedThemeTextStyle?.color ??
+              textPrimary
+        : (unselectedThemeTextStyle?.color ?? textPrimary).withValues(
+            alpha: 0.38,
+          );
+    final selectedTextStyle =
+        (selectedThemeTextStyle ??
+                theme.textTheme.bodyMedium ??
+                const TextStyle())
+            .copyWith(
+              color: selectedTextColor,
+              fontWeight: selectedThemeTextStyle?.fontWeight ?? FontWeight.w600,
+            );
+    final unselectedTextStyle =
+        (unselectedThemeTextStyle ??
+                theme.textTheme.bodyMedium ??
+                const TextStyle())
+            .copyWith(
+              color: unselectedTextColor,
+              fontWeight:
+                  unselectedThemeTextStyle?.fontWeight ?? FontWeight.normal,
+            );
+
+    final selectedIconColor =
+        item.selectedIconColor ??
+        widget.selectedIconColor ??
+        itemTheme?.selectedIconColor ??
+        widget.primaryColor;
+    final unselectedIconColor = item.enabled
+        ? item.unselectedIconColor ??
+              widget.unselectedIconColor ??
+              itemTheme?.unselectedIconColor ??
+              textSecondary
+        : textSecondary.withValues(alpha: 0.38);
+    final iconSize = itemTheme?.iconSize ?? 22;
+    final iconTextSpacing = itemTheme?.iconTextSpacing ?? 12;
+    final itemPadding =
+        itemTheme?.tabPadding ??
+        EdgeInsets.symmetric(horizontal: _isExpanded ? 12 : 0, vertical: 12);
+    final animationDuration =
+        itemTheme?.animationDuration ?? const Duration(milliseconds: 150);
+    final animationCurve = itemTheme?.animationCurve ?? Curves.linear;
+
+    final itemContent = AnimatedContainer(
+      duration: animationDuration,
+      curve: animationCurve,
+      padding: itemPadding,
+      decoration: isSelected
+          ? resolvedSelectedDecoration
+          : resolvedUnselectedDecoration,
+      child: _buildNavItemContent(
+        context,
+        item,
+        isSelected,
+        isHovered,
+        selectedIconColor,
+        unselectedIconColor,
+        iconSize,
+        iconTextSpacing,
+        selectedTextStyle,
+        unselectedTextStyle,
+      ),
+    );
+    final animatedItemContent = itemTheme?.enableScaleAnimation == true
+        ? AnimatedScale(
+            scale: isSelected ? 1 : 0.98,
+            duration: animationDuration,
+            curve: animationCurve,
+            child: itemContent,
+          )
+        : itemContent;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        elevation: isSelected ? itemTheme?.selectedTabElevation ?? 0 : 0,
+        borderRadius: borderRadius,
         child: InkWell(
           onTap: item.enabled
               ? () {
@@ -570,65 +684,58 @@ class _SidebarState extends State<Sidebar> {
                   });
                 }
               : null,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: borderRadius,
           hoverColor: item.enabled ? hoverColor : Colors.transparent,
           splashColor: item.enabled
               ? widget.primaryColor.withValues(alpha: 0.12)
               : Colors.transparent,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            padding: EdgeInsets.symmetric(
-              horizontal: _isExpanded ? 12 : 0,
-              vertical: 12,
-            ),
-            decoration: BoxDecoration(
-              color: isSelected ? selectedBg : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final showText = constraints.maxWidth > 60;
-                return Row(
-                  mainAxisAlignment: showText
-                      ? MainAxisAlignment.start
-                      : MainAxisAlignment.center,
-                  children: [
-                    _buildIconWithBadge(
-                      context,
-                      item,
-                      iconData: isSelected ? item.selectedIcon : item.icon,
-                      iconColor: isSelected
-                          ? resolvedIconSelected
-                          : resolvedIconUnselected,
-                      iconSize: 22,
-                    ),
-                    if (showText) ...[
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: MarqueeText(
-                          text: item.label,
-                          isHovered: isHovered,
-                          isSelected: isSelected,
-                          style:
-                              theme.textTheme.bodyMedium?.copyWith(
-                                color: isSelected
-                                    ? resolvedTextSelected
-                                    : resolvedTextUnselected,
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.normal,
-                              ) ??
-                              const TextStyle(),
-                        ),
-                      ),
-                    ],
-                  ],
-                );
-              },
-            ),
-          ),
+          child: animatedItemContent,
         ),
       ),
+    );
+  }
+
+  Widget _buildNavItemContent(
+    BuildContext context,
+    SidebarItem item,
+    bool isSelected,
+    bool isHovered,
+    Color selectedIconColor,
+    Color unselectedIconColor,
+    double iconSize,
+    double iconTextSpacing,
+    TextStyle selectedTextStyle,
+    TextStyle unselectedTextStyle,
+  ) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final showText = constraints.maxWidth > 60;
+        return Row(
+          mainAxisAlignment: showText
+              ? MainAxisAlignment.start
+              : MainAxisAlignment.center,
+          children: [
+            _buildIconWithBadge(
+              context,
+              item,
+              iconData: isSelected ? item.selectedIcon : item.icon,
+              iconColor: isSelected ? selectedIconColor : unselectedIconColor,
+              iconSize: iconSize,
+            ),
+            if (showText) ...[
+              SizedBox(width: iconTextSpacing),
+              Expanded(
+                child: MarqueeText(
+                  text: item.label,
+                  isHovered: isHovered,
+                  isSelected: isSelected,
+                  style: isSelected ? selectedTextStyle : unselectedTextStyle,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 

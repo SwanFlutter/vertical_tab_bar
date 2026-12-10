@@ -1,7 +1,6 @@
+import 'package:example/sidebar_theme_example.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vertical_tab_bar/vertical_tab_bar.dart';
-
-import 'sidebar_custom_header_example.dart';
 
 void main() {
   runApp(const MyApp());
@@ -19,7 +18,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const SidebarCustomHeaderPage(),
+      home: const SidebarThemeExamplePage(),
     );
   }
 }

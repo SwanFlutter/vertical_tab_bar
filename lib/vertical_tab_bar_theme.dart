@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Theme configuration for VerticalTabBar widget
-/// Supports solid colors, linear gradients, and radial gradients
+/// Shared theme configuration for VerticalTabBar and Sidebar widgets.
+///
+/// Supports solid colors, linear gradients, and radial gradients for selected
+/// and unselected tabs.
 class VerticalTabBarTheme {
-  /// Decoration for selected tab (supports gradients)
+  /// Decoration for selected tabs (supports gradients).
   final BoxDecoration? selectedTabDecoration;
 
-  /// Decoration for unselected tabs
+  /// Decoration for unselected tabs.
   final BoxDecoration? unselectedTabDecoration;
 
   /// Background color of the entire tab bar
