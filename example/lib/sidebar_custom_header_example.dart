@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:vertical_tab_bar/vertical_tab_bar.dart';
 
@@ -52,7 +51,10 @@ class _SidebarCustomHeaderPageState extends State<SidebarCustomHeaderPage> {
               showHeader: true,
               customHeader: Container(
                 height: 80,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [Color(0xFF137FEC), Color(0xFF1E88E5)],

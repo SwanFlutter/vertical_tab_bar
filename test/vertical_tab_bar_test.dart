@@ -485,6 +485,11 @@ void main() {
 
       expect(find.text('دکتر سارا احمدی'), findsOneWidget);
       expect(find.text('متخصص داخلی'), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const ValueKey('sidebarFooter'))).height,
+        lessThanOrEqualTo(112),
+      );
+      expect(tester.getSize(find.byType(ListView)).height, greaterThan(250));
 
       await tester.tap(find.text('خروج از سیستم'));
       await tester.pumpAndSettle();
@@ -565,15 +570,24 @@ void main() {
     testWidgets('custom header replaces default header', (tester) async {
       setSize(tester, const Size(900, 600));
       await tester.pumpWidget(sidebarApp(
-        customHeader: const SizedBox(
-          height: 64,
-          child: Text('هدر سفارشی'),
+        customHeader: Container(
+          height: 80,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: const Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.medical_services, size: 32),
+              SizedBox(height: 4),
+              Text('هدر سفارشی'),
+            ],
+          ),
         ),
       ));
       await tester.pumpAndSettle();
 
       expect(find.text('هدر سفارشی'), findsOneWidget);
       expect(find.text('اپ'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('brand background renders without crash', (tester) async {

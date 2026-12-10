@@ -153,16 +153,17 @@ class _SidebarState extends State<Sidebar> {
   int get _maxIndex {
     final len =
         (widget.items.length < (widget.pages?.length ?? widget.items.length))
-            ? widget.items.length
-            : (widget.pages?.length ?? widget.items.length);
+        ? widget.items.length
+        : (widget.pages?.length ?? widget.items.length);
     return len - 1;
   }
 
   int get _effectiveSelectedIndex {
     final max = _maxIndex;
     if (max < 0) return 0;
-    final selectedFromItems =
-        widget.items.indexWhere((e) => e.isSelected == true);
+    final selectedFromItems = widget.items.indexWhere(
+      (e) => e.isSelected == true,
+    );
     final raw = selectedFromItems >= 0 ? selectedFromItems : _internalIndex;
     if (raw < 0) return 0;
     if (raw > max) return max;
@@ -173,8 +174,9 @@ class _SidebarState extends State<Sidebar> {
   void initState() {
     super.initState();
     _isExpanded = widget.initiallyExpanded;
-    final selectedFromItems =
-        widget.items.indexWhere((e) => e.isSelected == true);
+    final selectedFromItems = widget.items.indexWhere(
+      (e) => e.isSelected == true,
+    );
     _internalIndex = selectedFromItems >= 0 ? selectedFromItems : 0;
   }
 
@@ -195,119 +197,131 @@ class _SidebarState extends State<Sidebar> {
         ? (widget.backgroundColorDark ?? const Color(0xFF202020))
         : (widget.backgroundColorLight ?? const Color(0xFFF3F3F3));
 
-    final borderColor =
-        isDark ? const Color(0xFF2D2D2D) : const Color(0xFFE5E5E5);
+    final borderColor = isDark
+        ? const Color(0xFF2D2D2D)
+        : const Color(0xFFE5E5E5);
 
     final textPrimary = isDark ? Colors.white : Colors.black87;
     final textSecondary = isDark ? Colors.white70 : Colors.black54;
 
-    Widget buildPanel(BuildContext context) => AnimatedContainer(
-      duration: const Duration(milliseconds: 400),
-      curve: Curves.easeInOut,
-      width: _isExpanded ? 220 : 72,
-      decoration: BoxDecoration(
-        color: bgColor,
-        border: Border(
-          right: BorderSide(color: borderColor, width: 1),
-        ),
-      ),
-      child: Column(
-        children: [
-          // Header
-          if (widget.showHeader)
-            widget.customHeader ??
-                _buildHeader(context, isDark, textPrimary, theme),
+    Widget buildPanel(BuildContext context, {required bool shrinkFooter}) =>
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeInOut,
+          width: _isExpanded ? 220 : 72,
+          decoration: BoxDecoration(
+            color: bgColor,
+            border: Border(right: BorderSide(color: borderColor, width: 1)),
+          ),
+          child: Column(
+            children: [
+              // Header
+              if (widget.showHeader)
+                widget.customHeader ??
+                    _buildHeader(context, isDark, textPrimary, theme),
 
-          const SizedBox(height: 8),
+              const SizedBox(height: 8),
 
-          // Navigation Items with Brand Background
-          Expanded(
-            child: Stack(
-              children: [
-                // Brand Background (Fixed near footer)
-                if (widget.showBrandBackground)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 20, // Near footer
-                    child: Center(
-                      child: Opacity(
-                        opacity: widget.brandLogoOpacity,
-                        child: SizedBox(
-                          width: _isExpanded ? 140 : 50,
-                          height: _isExpanded ? 140 : 50,
-                          child: Image.asset(
-                            isDark
-                                ? (widget.brandLogoDark ??
-                                    'assets/brand/creator_logo_dark.png')
-                                : (widget.brandLogoLight ??
-                                    'assets/brand/creator_logo.png'),
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) {
-                              if (const bool.fromEnvironment(
-                                      'dart.vm.product') ==
-                                  false) {
-                                debugPrint('Brand logo error: $error');
-                              }
-                              return const SizedBox.shrink();
-                            },
+              // Navigation Items with Brand Background
+              Expanded(
+                child: Stack(
+                  children: [
+                    // Brand Background (Fixed near footer)
+                    if (widget.showBrandBackground)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 20, // Near footer
+                        child: Center(
+                          child: Opacity(
+                            opacity: widget.brandLogoOpacity,
+                            child: SizedBox(
+                              width: _isExpanded ? 140 : 50,
+                              height: _isExpanded ? 140 : 50,
+                              child: Image.asset(
+                                isDark
+                                    ? (widget.brandLogoDark ??
+                                          'assets/brand/creator_logo_dark.png')
+                                    : (widget.brandLogoLight ??
+                                          'assets/brand/creator_logo.png'),
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) {
+                                  if (const bool.fromEnvironment(
+                                        'dart.vm.product',
+                                      ) ==
+                                      false) {
+                                    debugPrint('Brand logo error: $error');
+                                  }
+                                  return const SizedBox.shrink();
+                                },
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
 
-                // Scrollable Items
-                ListView.builder(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  itemCount: widget.items.length,
-                  itemBuilder: (context, index) {
-                    return _buildNavItem(
+                    // Scrollable Items
+                    ListView.builder(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      itemCount: widget.items.length,
+                      itemBuilder: (context, index) {
+                        return _buildNavItem(
+                          context,
+                          widget.items[index],
+                          isDark,
+                          textPrimary,
+                          textSecondary,
+                          theme,
+                          index,
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              // Footer Section — kept inside a scroll view so the panel never
+              // overflows when the available height is small (mobile/keyboard).
+              if (widget.footer != null)
+                if (shrinkFooter)
+                  _ShrinkableSection(child: widget.footer!)
+                else
+                  widget.footer!
+              else if (widget.userName != null || widget.showLogoutButton)
+                if (shrinkFooter)
+                  _ShrinkableSection(
+                    child: _buildFooter(
                       context,
-                      widget.items[index],
                       isDark,
                       textPrimary,
-                      textSecondary,
-                      theme,
-                      index,
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
+                      borderColor,
+                    ),
+                  )
+                else
+                  _buildFooter(context, isDark, textPrimary, borderColor),
 
-          // Footer Section — kept inside a scroll view so the panel never
-          // overflows when the available height is small (mobile/keyboard).
-          if (widget.footer != null)
-            _ShrinkableSection(child: widget.footer!)
-          else if (widget.userName != null || widget.showLogoutButton)
-            _ShrinkableSection(
-              child: _buildFooter(context, isDark, textPrimary, borderColor),
-            ),
-
-          // Toggle Button
-          _buildToggleButton(
-            context,
-            isDark,
-            textSecondary,
+              // Toggle Button
+              _buildToggleButton(context, isDark, textSecondary),
+            ],
           ),
-        ],
-      ),
-    );
+        );
 
     final panel = LayoutBuilder(
       builder: (context, constraints) {
         // Very short viewports: let the whole panel scroll instead of
         // overflowing (header + list + footer + toggle no longer fit).
-        final isShort = constraints.hasBoundedHeight &&
-            constraints.maxHeight < 320;
-        if (!isShort) return buildPanel(context);
+        final isShort =
+            constraints.hasBoundedHeight && constraints.maxHeight < 320;
+        if (!isShort) {
+          return buildPanel(context, shrinkFooter: false);
+        }
         return SingleChildScrollView(
           child: SizedBox(
             height: constraints.maxHeight,
-            child: buildPanel(context),
+            child: buildPanel(context, shrinkFooter: true),
           ),
         );
       },
@@ -318,9 +332,7 @@ class _SidebarState extends State<Sidebar> {
     return Row(
       children: [
         panel,
-        Expanded(
-          child: _buildPages(),
-        ),
+        Expanded(child: _buildPages()),
       ],
     );
   }
@@ -338,10 +350,7 @@ class _SidebarState extends State<Sidebar> {
         return Stack(
           alignment: Alignment.topLeft,
           fit: StackFit.expand,
-          children: [
-            ...previousChildren,
-            if (currentChild != null) currentChild,
-          ],
+          children: [...previousChildren, ?currentChild],
         );
       },
       transitionBuilder: (Widget child, Animation<double> animation) {
@@ -352,12 +361,16 @@ class _SidebarState extends State<Sidebar> {
         if (isEntering) {
           // صفحه ورودی: slide خفیف + fade-in
           result = SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.015, 0),
-              end: Offset.zero,
-            ).animate(
-              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-            ),
+            position:
+                Tween<Offset>(
+                  begin: const Offset(0.015, 0),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                  ),
+                ),
             child: FadeTransition(
               opacity: CurvedAnimation(
                 parent: animation,
@@ -369,9 +382,10 @@ class _SidebarState extends State<Sidebar> {
         } else {
           // صفحه خروجی: فقط fade-out سریع
           result = FadeTransition(
-            opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
-              CurvedAnimation(parent: animation, curve: Curves.easeIn),
-            ),
+            opacity: Tween<double>(
+              begin: 0.0,
+              end: 1.0,
+            ).animate(CurvedAnimation(parent: animation, curve: Curves.easeIn)),
             child: result,
           );
         }
@@ -404,26 +418,25 @@ class _SidebarState extends State<Sidebar> {
       clipBehavior: Clip.none,
       children: [
         icon,
-        PositionedDirectional(
-          top: -6,
-          end: -6,
-          child: resolvedBadge,
-        ),
+        PositionedDirectional(top: -6, end: -6, child: resolvedBadge),
       ],
     );
   }
 
   Widget _buildHeader(
-      BuildContext context, bool isDark, Color textColor, ThemeData theme) {
-    final borderColor =
-        isDark ? const Color(0xFF2D2D2D) : const Color(0xFFE5E5E5);
+    BuildContext context,
+    bool isDark,
+    Color textColor,
+    ThemeData theme,
+  ) {
+    final borderColor = isDark
+        ? const Color(0xFF2D2D2D)
+        : const Color(0xFFE5E5E5);
 
     return Container(
       height: 64,
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: borderColor, width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: borderColor, width: 1)),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -431,26 +444,28 @@ class _SidebarState extends State<Sidebar> {
           return Padding(
             padding: EdgeInsets.symmetric(horizontal: showText ? 16 : 0),
             child: Row(
-              mainAxisAlignment:
-                  showText ? MainAxisAlignment.start : MainAxisAlignment.center,
+              mainAxisAlignment: showText
+                  ? MainAxisAlignment.start
+                  : MainAxisAlignment.center,
               children: [
                 // Logo
                 if (widget.logoIcon != null)
                   Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            widget.primaryColor,
-                            widget.secondaryColor ?? widget.primaryColor,
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          widget.primaryColor,
+                          widget.secondaryColor ?? widget.primaryColor,
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      child: widget.logoIcon),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: widget.logoIcon,
+                  ),
 
                 // App Name
                 if (showText && widget.appTitle != null) ...[
@@ -499,14 +514,16 @@ class _SidebarState extends State<Sidebar> {
 
     // ── رنگ پس‌زمینه آیتم انتخاب‌شده ──────────────────────────────────────
     // اولویت: per-item → global → fallback (primaryColor + opacity)
-    final Color selectedBg = item.selectedColor ??
+    final Color selectedBg =
+        item.selectedColor ??
         widget.selectedItemColor ??
         (isDark
             ? widget.primaryColor.withValues(alpha: 0.20)
             : widget.primaryColor.withValues(alpha: 0.12));
 
     // ── رنگ آیکون ──────────────────────────────────────────────────────────
-    final Color resolvedIconSelected = item.selectedIconColor ??
+    final Color resolvedIconSelected =
+        item.selectedIconColor ??
         widget.selectedIconColor ??
         widget.primaryColor;
 
@@ -517,7 +534,8 @@ class _SidebarState extends State<Sidebar> {
         : textSecondary.withValues(alpha: 0.38);
 
     // ── رنگ متن ────────────────────────────────────────────────────────────
-    final Color resolvedTextSelected = item.selectedTextColor ??
+    final Color resolvedTextSelected =
+        item.selectedTextColor ??
         widget.selectedTextColor ??
         widget.primaryColor;
 
@@ -591,7 +609,8 @@ class _SidebarState extends State<Sidebar> {
                           text: item.label,
                           isHovered: isHovered,
                           isSelected: isSelected,
-                          style: theme.textTheme.bodyMedium?.copyWith(
+                          style:
+                              theme.textTheme.bodyMedium?.copyWith(
                                 color: isSelected
                                     ? resolvedTextSelected
                                     : resolvedTextUnselected,
@@ -614,13 +633,17 @@ class _SidebarState extends State<Sidebar> {
   }
 
   Widget _buildFooter(
-      BuildContext context, bool isDark, Color textColor, Color borderColor) {
+    BuildContext context,
+    bool isDark,
+    Color textColor,
+    Color borderColor,
+  ) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      key: const ValueKey('sidebarFooter'),
+
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: borderColor, width: 1),
-        ),
+        border: Border(top: BorderSide(color: borderColor, width: 1)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -630,12 +653,13 @@ class _SidebarState extends State<Sidebar> {
             LayoutBuilder(
               builder: (context, constraints) {
                 final showText = constraints.maxWidth > 100;
-                final maxAvatarSize =
-                    constraints.maxWidth.clamp(0.0, 40.0).toDouble();
+                final maxAvatarSize = constraints.maxWidth
+                    .clamp(0.0, 40.0)
+                    .toDouble();
                 return ClipRect(
                   child: Padding(
                     padding: EdgeInsets.only(
-                      bottom: widget.showLogoutButton ? 16 : 0,
+                      bottom: widget.showLogoutButton ? 8 : 0,
                     ),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
@@ -713,7 +737,7 @@ class _SidebarState extends State<Sidebar> {
                         width: constraints.maxWidth,
                         child: Container(
                           padding: EdgeInsets.symmetric(
-                            vertical: 12,
+                            vertical: 8,
                             horizontal: showText ? 12 : 0,
                           ),
                           decoration: BoxDecoration(
@@ -801,7 +825,10 @@ class _SidebarState extends State<Sidebar> {
   }
 
   Widget _buildToggleButton(
-      BuildContext context, bool isDark, Color iconColor) {
+    BuildContext context,
+    bool isDark,
+    Color iconColor,
+  ) {
     final hoverColor = isDark
         ? Colors.white.withValues(alpha: 0.05)
         : widget.primaryColor.withValues(alpha: 0.08);
